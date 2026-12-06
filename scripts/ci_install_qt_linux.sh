@@ -26,8 +26,10 @@ sudo apt-get install -y \
 VENV="${RUNNER_TEMP:-/tmp}/aqt-venv"
 QT_ROOT="${RUNNER_TEMP:-/tmp}/qt"
 python3 -m venv "$VENV"
-"$VENV/bin/pip" install --disable-pip-version-check aqtinstall
-"$VENV/bin/aqt" install-qt linux desktop 6.8.3 linux_gcc_64 -m qtsvg --outputdir "$QT_ROOT"
+# Pin the client. qtsvg is a base archive of the Qt 6.8 desktop install, not an
+# aqt module; `-m qtsvg` makes aqt 3.3.0 abort with "packages ['qtsvg'] were not found".
+"$VENV/bin/pip" install --disable-pip-version-check 'aqtinstall==3.3.0'
+"$VENV/bin/aqt" install-qt linux desktop 6.8.3 linux_gcc_64 --outputdir "$QT_ROOT"
 
 PREFIX="$QT_ROOT/6.8.3/gcc_64"
 if [[ ! -d "$PREFIX" ]]; then
