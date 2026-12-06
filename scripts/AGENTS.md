@@ -10,6 +10,7 @@ Utility scripts and CI helper assets live in this folder.
   - `installer_icon.ico` — committed installer icon consumed by `installer.nsi`.
   - `compute_feature_version.sh` — branch+sha version formatter for feature CI workflows.
   - `compute_master_semver.sh` — semantic version bump logic for merged PRs to `master`.
+  - `ci_install_qt_linux.sh` — installs Qt 6.8 Widgets and Svg on Ubuntu runners (apt Qt 6.4 is too old).
 
 ## Editing rules
 

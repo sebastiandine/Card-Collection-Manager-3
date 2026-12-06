@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 SETS_SNAP = HERE / "_tcgdex_sets.json"
 EN_MAP = HERE / "set_en_names.json"
 CLASSIC = HERE / "classic_missing_sets.json"
-OUT = ROOT / "ui_wx" / "assets" / "pokemon_jp_en_catalog.json"
+OUT = ROOT / "ui" / "assets" / "pokemon_jp_en_catalog.json"
 JA_OVERRIDES = {"SV4a": "シャイニートレジャーex"}
 
 

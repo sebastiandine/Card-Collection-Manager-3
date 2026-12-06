@@ -2,7 +2,7 @@
 
 // IImageStore - manages card image files on disk inside the per-game
 // `images/` subdirectory. Returns absolute paths so the UI can decode with
-// whichever image library it likes (we use wxImage in the wx adapter); core
+// whichever image library it likes (the Qt adapter uses QImage); core
 // stays free of any image decoding dependency.
 
 #include "ccm/domain/Enums.hpp"

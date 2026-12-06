@@ -45,7 +45,7 @@ public:
     // Does not invent zero-padding — CDN keys match API ids literally.
     static std::string normalizeCardNumber(std::string_view setNo);
 
-    // CDN preview URL for a normalized card id (.jpg — wxImage registers
+    // CDN preview URL for a normalized card id (.jpg — Qt image plugins decode
     // JPEG/PNG only; digimoncard.io also serves .webp but we cannot decode it).
     static std::string buildImageUrl(std::string_view setNo);
 

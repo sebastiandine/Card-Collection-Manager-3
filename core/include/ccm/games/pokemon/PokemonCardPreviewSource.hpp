@@ -2,7 +2,7 @@
 
 // PokemonCardPreviewSource: West Pokemon previews via TCGdex EN.
 // Prefers GET /v2/en/cards/{setId}-{localId}, then filtered card search, then
-// set-detail name match for auto-detect. Image URLs append /high.png (wxImage
+// set-detail name match for auto-detect. Image URLs append /high.png (Qt
 // decodes PNG, not webp).
 
 #include "ccm/ports/ICardPreviewSource.hpp"

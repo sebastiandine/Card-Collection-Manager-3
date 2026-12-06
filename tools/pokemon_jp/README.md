@@ -1,6 +1,6 @@
 # Japanese Pokémon EN catalog ETL
 
-Offline pipeline that builds `ui_wx/assets/pokemon_jp_en_catalog.json` for the
+Offline pipeline that builds `ui/assets/pokemon_jp_en_catalog.json` for the
 CCM3 Japanese Pokémon module. The C++ app loads this file at startup; it does
 **not** scrape Bulbapedia or PokéAPI at runtime.
 
@@ -143,5 +143,5 @@ Seed-only catalog writer (minimal rows):
 
 ```bash
 python tools/pokemon_jp/build_catalog.py \
-  --out ui_wx/assets/pokemon_jp_en_catalog.json
+  --out ui/assets/pokemon_jp_en_catalog.json
 ```

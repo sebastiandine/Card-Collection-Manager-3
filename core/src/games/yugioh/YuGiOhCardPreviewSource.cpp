@@ -127,7 +127,7 @@ std::string YuGiOhCardPreviewSource::rarityCodeFor(std::string_view rarityName) 
     }
 
     // Compare case-insensitively, ignoring whitespace, against a table of
-    // CCM3 dialog values (see ui_wx/src/YuGiOhCardEditDialog.cpp:kRarityOptions)
+    // CCM3 dialog values (see ui/src/YuGiOhCardEditDialog.cpp:kRarityOptions)
     // plus a few extras occasionally seen in imported collections. The codes
     // are the ones Yugipedia uses in image filenames.
     std::string lc;

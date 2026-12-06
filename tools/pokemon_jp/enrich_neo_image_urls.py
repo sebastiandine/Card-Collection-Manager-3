@@ -27,7 +27,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "ui_wx" / "assets" / "pokemon_jp_en_catalog.json"
+OUT = ROOT / "ui" / "assets" / "pokemon_jp_en_catalog.json"
 
 NEO_SETS = frozenset({"neo1", "neo2", "neo3", "neo4"})
 UA = {

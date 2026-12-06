@@ -10,7 +10,7 @@ from html import unescape
 from pathlib import Path
 
 UA = "CardCollectionManager3-ETL/0.1"
-OUT = Path("ui_wx/assets/pokemon_jp_en_catalog.json")
+OUT = Path("ui/assets/pokemon_jp_en_catalog.json")
 SEREBII = "https://www.serebii.net/card/japanese.shtml"
 JA_OVERRIDES = {"SV4a": "シャイニートレジャーex"}
 

@@ -8,7 +8,7 @@
 // `typeof` was neither "string" nor "number".
 //
 // We replicate that logic here as free functions so the UI can stay dumb (it
-// just owns a wxTextCtrl and re-asks core which rows match).
+// just owns a filter field and re-asks core which rows match).
 //
 // Differences worth knowing:
 //   * The match is case-insensitive on **both** sides — the old JS path only lowercased

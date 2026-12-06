@@ -29,7 +29,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "ui_wx" / "assets" / "pokemon_jp_en_catalog.json"
+OUT = ROOT / "ui" / "assets" / "pokemon_jp_en_catalog.json"
 CACHE_DIR = Path(__file__).resolve().parent / "_tcgdex_cards_database"
 SPECIES_CACHE = Path(__file__).resolve().parent / "species_en.json"
 NON_POKEMON_EN = Path(__file__).resolve().parent / "non_pokemon_en_by_ja.json"

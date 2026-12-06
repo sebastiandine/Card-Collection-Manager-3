@@ -66,10 +66,10 @@ If your files are in the expected layout, collections should load without conver
 
 ## Technical Overview
 
-This is a C++20 project with a wxWidgets UI:
+This is a C++20 project with a Qt 6 Widgets UI:
 
 - `core/`: domain logic, services, and infrastructure adapters
-- `ui_wx/`: wxWidgets presentation layer
+- `ui/`: Qt Widgets presentation layer
 - `app/`: executable composition root
 
 Key libraries used by the project:
@@ -78,7 +78,7 @@ Key libraries used by the project:
 - `nlohmann/json`: JSON serialization/deserialization
 - `doctest`: unit testing
 
-Dependency direction is strict: `app -> ui_wx -> core`.
+Dependency direction is strict: `app -> ui -> core`.
 
 ## Documentation
 

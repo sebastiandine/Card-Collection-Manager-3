@@ -1,4 +1,4 @@
-# Unit tests for ccm_core. Wx and infra-bound tests are out of scope here -
+# Unit tests for ccm_core. UI and infra-bound tests are out of scope here -
 # everything in this target operates against the ccm_core ports/services using
 # in-memory fakes, so the suite is fast and hermetic.
 
