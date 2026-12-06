@@ -1,7 +1,7 @@
 #pragma once
 
 // JapanesePokemonCardPreviewSource: TCGdex ja localId-based preview + variants.
-// Image URLs use /high.png (wxImage decodes PNG/JPEG, not webp).
+// Image URLs use /high.png (Qt decodes PNG/JPEG, not webp).
 
 #include "ccm/games/pokemonjp/JapanesePokemonEnCatalog.hpp"
 #include "ccm/ports/ICardPreviewSource.hpp"

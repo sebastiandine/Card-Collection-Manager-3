@@ -6,7 +6,7 @@ Reads:
   tools/pokemon_jp/classic_missing_prints.json
   tools/pokemon_jp/set_en_names.json (updated with EN display names)
 
-Writes set metadata + prints into ui_wx/assets/pokemon_jp_en_catalog.json
+Writes set metadata + prints into ui/assets/pokemon_jp_en_catalog.json
 without dropping existing TCGdex-backed entries. Replaces prior prints for
 the same (set_id, local_id) keys from classic_missing_prints.json.
 """
@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 SETS = HERE / "classic_missing_sets.json"
 PRINTS = HERE / "classic_missing_prints.json"
 EN_MAP = HERE / "set_en_names.json"
-OUT = ROOT / "ui_wx" / "assets" / "pokemon_jp_en_catalog.json"
+OUT = ROOT / "ui" / "assets" / "pokemon_jp_en_catalog.json"
 
 # Classic gym-deck / sheet products use synthetic set ids (not on TCGdex).
 CLASSIC_SET_IDS = frozenset(

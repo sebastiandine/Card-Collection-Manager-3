@@ -1,7 +1,7 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Download and convert bundled classic Japanese gym-deck scans.
 
-Writes JPEGs under ui_wx/assets/pokemon_jp_classic/<setId>/<localId>.jpg.
+Writes JPEGs under ui/assets/pokemon_jp_classic/<setId>/<localId>.jpg.
 Uses dwebp + cjpeg from the local MSYS2 toolchain so we do not need Pillow.
 """
 
@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / "ui_wx" / "assets" / "pokemon_jp_classic"
+OUT_DIR = ROOT / "ui" / "assets" / "pokemon_jp_classic"
 
 # Curated direct CDN/file URLs for printing-accurate deck scans.
 SOURCES: dict[tuple[str, str], str] = {

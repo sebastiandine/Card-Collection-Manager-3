@@ -6,7 +6,7 @@
 // Modeled after per-game `getImage` helpers in
 // `src/components/{magic,pokemon}/Selected*Panel.tsx`. The resulting URL is
 // then fetched as raw image bytes by `CardPreviewService` and decoded by the
-// UI layer (wxImage in our wx adapter).
+// UI layer (QImage / QPixmap in the Qt adapter).
 
 #include "ccm/util/Result.hpp"
 

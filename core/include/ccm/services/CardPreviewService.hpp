@@ -6,7 +6,7 @@
 //   1. Per-game `ICardPreviewSource` resolves the card -> an image URL.
 //   2. Service issues a GET against that URL through `IHttpClient`.
 //   3. Raw bytes are returned to the caller (UI decodes them with whichever
-//      image lib it prefers - we use wxImage in the wx adapter).
+//      image lib it prefers - the Qt adapter uses QImage / QPixmap).
 //
 // Sources are registered through `IGameModule::cardPreviewSource()`. Modules
 // that return nullptr are silently skipped; games without a registered source
@@ -55,7 +55,7 @@ public:
     //      while the app is running.
     //   2. Optional persistent byte cache (passed at construction) so
     //      previews survive app restarts.
-    // Re-selecting the same row is then a memcpy away from the wxImage
+    // Re-selecting the same row is then a memcpy away from the QImage
     // decoder, no HTTP at all - this is the common user-facing case
     // (clicking around the table).
     //

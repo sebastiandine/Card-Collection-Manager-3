@@ -84,7 +84,7 @@ def main() -> None:
     parser.add_argument(
         "--out",
         type=Path,
-        default=Path("ui_wx/assets/pokemon_jp_en_catalog.json"),
+        default=Path("ui/assets/pokemon_jp_en_catalog.json"),
     )
     parser.add_argument(
         "--fetch-dates",

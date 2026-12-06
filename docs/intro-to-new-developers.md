@@ -12,7 +12,7 @@ Card Collection Manager 3 builds as a native C++ desktop binary with CMake. The 
 
 - build system: CMake 3.22+ with `FetchContent`
 - language/toolchain: C++20, Clang preferred, MinGW-w64 GCC fallback on Windows
-- UI toolkit: wxWidgets (`ui_wx/` only)
+- UI toolkit: Qt 6 Widgets (`ui/` only)
 - REST/HTTP client library: `cpr` (libcurl-based, used through `IHttpClient`/`CprHttpClient`)
 - JSON library: `nlohmann/json`
 - test framework: `doctest`
@@ -21,19 +21,19 @@ Use [Build Locally Guide](dow-doc-build-locally.md) for exact commands, generato
 
 ## Project Shape
 
-Card Collection Manager 3 is a native desktop app written in C++20 with wxWidgets. The architecture is intentionally layered so core logic stays UI-agnostic.
+Card Collection Manager 3 is a native desktop app written in C++20 with Qt 6 Widgets. The architecture is intentionally layered so core logic stays UI-agnostic.
 
 - `core/`: domain logic, services, and infrastructure adapters
-- `ui_wx/`: wxWidgets UI code only
+- `ui/`: Qt Widgets UI code only
 - `app/`: composition root that wires adapters, services, and views
 
-Dependency direction is strict: `app -> ui_wx -> core`.
+Dependency direction is strict: `app -> ui -> core`.
 
 ## Architecture Rules
 
 These rules are the baseline for all feature work:
 
-- `core/` must never include or depend on wxWidgets.
+- `core/` must never include or depend on Qt.
 - UI code consumes services through `ccm::ui::AppContext`.
 - Concrete adapter wiring belongs in `app/main.cpp`.
 - JSON keys and aliases are contract-sensitive and must stay stable.
@@ -50,14 +50,14 @@ These rules are the baseline for all feature work:
 - `infra/`: concrete adapters (`Json*Repository`, `StdFileSystem`, `CprHttpClient`, `LocalImageStore`)
 - `games/`: per-game modules (`magic`, `pokemon`)
 
-### `ui_wx/`
+### `ui/`
 
-`ui_wx/` contains all presentation code:
+`ui/` contains all presentation code:
 
-- `MainFrame`: top-level shell and menu/split-view orchestration
+- `MainWindow`: top-level shell and menu/split-view orchestration
 - `BaseCardListPanel`, `BaseCardEditDialog`, `BaseSelectedCardPanel`: reusable UI templates
-- `Magic*` and `Pokemon*` classes: game-specific view/panel implementations
-- `Theme.cpp`, `SvgIcons.cpp`, `IconListCtrl.cpp`: theming and visual behavior
+- per-game `*GameView` / panel classes
+- `Theme.cpp`, `SvgIcons.cpp`: Fusion palettes and SVG icons
 
 ### `app/`
 
@@ -66,7 +66,7 @@ These rules are the baseline for all feature work:
 - instantiate adapters, services, and modules
 - register game modules and game views
 - build `AppContext`
-- create and show `MainFrame`
+- create and show `MainWindow`
 
 Keep this file focused on wiring, not business logic.
 
@@ -78,7 +78,7 @@ Tests target non-UI behavior with deterministic fakes and in-memory adapters. Wh
 
 ### Add A Small Feature
 
-1. Identify the correct layer (`core`, `ui_wx`, or both).
+1. Identify the correct layer (`core`, `ui`, or both).
 2. Make the smallest coherent change in that layer.
 3. Rebuild the affected target.
 4. Run tests when core behavior changes.
@@ -93,7 +93,7 @@ Use [CI/CD Guide](ci-cd-guide.md) and [Versioning Guide](versioning.md) for work
 
 ## Avoid These Pitfalls
 
-- adding wx headers in `core/`
+- adding Qt headers in `core/`
 - putting business logic in `app/main.cpp`
 - accessing concrete adapters directly from UI code instead of `AppContext`
 - changing JSON key spellings casually
@@ -101,7 +101,7 @@ Use [CI/CD Guide](ci-cd-guide.md) and [Versioning Guide](versioning.md) for work
 
 ## First-Day Checklist
 
-1. Read repository `AGENTS.md` files (`core/`, `ui_wx/`, `app/`, `tests/`).
+1. Read repository `AGENTS.md` files (`core/`, `ui/`, `app/`, `tests/`).
 2. Build locally with [Build Locally Guide](dow-doc-build-locally.md).
 3. Run the test suite once.
 4. Make one small layer-contained change.

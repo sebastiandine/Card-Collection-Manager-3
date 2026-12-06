@@ -12,7 +12,7 @@ The project uses CMake and builds one desktop executable:
 
 - executable target: `ccm` (output binary: `ccm3` / `ccm3.exe`)
 - language standard: C++20
-- layered targets: `ccm_core` (logic), `ccm_ui_wx` (wx UI), `ccm` (composition root)
+- layered targets: `ccm_core` (logic), `ccm_ui` (Qt Widgets), `ccm` (composition root)
 
 ## Dependency Model
 
@@ -22,14 +22,14 @@ Pinned versions:
 
 - `nlohmann/json` `v3.11.3`
 - `libcpr/cpr` `1.10.5`
-- `wxWidgets` `v3.2.5`
 - `doctest` `v2.4.11` (only when tests are enabled)
+- Qt Widgets and Svg `6.5+` (not fetched; `find_package` when `CCM_BUILD_APP=ON`, linked dynamically)
 
-On first configure, CMake downloads sources. On first full build, heavy dependencies (especially wxWidgets and curl) build locally. Later builds reuse cached dependencies under `build/_deps`.
+On first configure, CMake downloads sources. On first full build, curl builds locally. Later builds reuse cached dependencies under `build/_deps`. Qt must already be installed (MSYS2 UCRT64: `mingw-w64-ucrt-x86_64-qt6-base` and `mingw-w64-ucrt-x86_64-qt6-svg`).
 
-## Use System wxWidgets
+## Desktop app vs tests only
 
-By default, the build fetches wxWidgets. For faster local iteration with an installed wxWidgets, set `-DCCM_USE_SYSTEM_WX=ON`.
+`CCM_BUILD_APP` defaults to `ON` and requires Qt 6.5+. Pass `-DCCM_BUILD_APP=OFF` to configure and test `ccm_core` on a machine without Qt.
 
 ## Prerequisites
 
@@ -53,7 +53,7 @@ MSVC is intentionally not supported.
 - CMake 3.22+
 - Clang or GCC with C++20 support
 - Ninja recommended
-- required system packages when using system wxWidgets (for example GTK/wx dev packages)
+- Qt 6.5+ Widgets and Svg development packages (Ubuntu 24.04 apt is too old; CI installs Qt 6.8 with `scripts/ci_install_qt_linux.sh`)
 
 ## Build Commands
 
@@ -85,14 +85,14 @@ cmake --build build --parallel
 
 ## Build Options
 
-- `CCM_USE_SYSTEM_WX` (default `OFF`): use installed wxWidgets instead of fetched wxWidgets.
+- `CCM_BUILD_APP` (default `ON`): build the Qt desktop app. `OFF` builds the library and tests only.
 - `CCM_BUILD_TESTS` (default `ON`): build `ccm_core_tests`.
 - `CMAKE_BUILD_TYPE` (commonly `Release`): standard CMake build type.
 - `CCM_APP_VERSION` (default `${PROJECT_VERSION} (localbuild)`): app version string shown in About dialog.
 
 Example for faster local iteration:
 ```bash
-cmake -S . -B build -DCCM_USE_SYSTEM_WX=ON -DCCM_BUILD_TESTS=OFF
+cmake -S . -B build -DCCM_BUILD_APP=OFF -DCCM_BUILD_TESTS=ON
 cmake --build build
 ```
 
@@ -117,7 +117,7 @@ For MinGW/MSYS2 builds, the `ccm` POST_BUILD step also copies `libstdc++-6.dll`,
 
 ## Troubleshooting
 
-- **First build is slow:** expected on cold dependency fetch/build, especially wxWidgets and curl.
+- **First build is slow:** expected on a cold curl fetch/build. Qt itself is not compiled from source.
 - **`Permission denied` while linking `ccm3.exe`:** the app is still running; close it and rebuild.
 - **Generator mismatch:** reuse the same generator for a build directory or create a new build directory.
 - **Windows CI/local shell mismatch:** in CI jobs using `shell: msys2 {0}`, ensure MSYS2 setup runs before shell commands.

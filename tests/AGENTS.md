@@ -69,6 +69,6 @@
 
 ## Anti-patterns
 
-- Don't depend on `ccm_ui_wx` from tests. UI is out of scope here.
+- Don't depend on `ccm_ui` from tests. UI is out of scope here.
 - Don't rely on file paths existing on the host (no `/tmp`, no `C:\Users\...`). Use `InMemoryFileSystem`.
 - Don't add tests that require network access. The Pokemon stub test checks the message, not a real API call.

@@ -33,7 +33,8 @@ jobs:
             mingw-w64-ucrt-x86_64-ninja
             mingw-w64-ucrt-x86_64-make
             mingw-w64-ucrt-x86_64-ccache
-            mingw-w64-ucrt-x86_64-wxwidgets3.2-msw
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-svg
             mingw-w64-ucrt-x86_64-nsis
 
       - name: Compute feature version
@@ -61,7 +62,7 @@ jobs:
           cmake -S . -B build -G Ninja
           -DCMAKE_BUILD_TYPE=Release
           -DCCM_BUILD_TESTS=ON
-          -DCCM_USE_SYSTEM_WX=ON
+          -DCCM_BUILD_APP=ON
           -DCCM_APP_VERSION="${VERSION}"
           -DCMAKE_C_COMPILER_LAUNCHER=ccache
           -DCMAKE_CXX_COMPILER_LAUNCHER=ccache

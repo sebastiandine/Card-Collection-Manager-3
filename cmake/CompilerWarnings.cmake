@@ -17,8 +17,8 @@ set(_CCM_GCC_CLANG_FLAGS
     -Wdouble-promotion
     -Wformat=2
     # -Wconversion / -Wsign-conversion are intentionally NOT enabled - they
-    # fight badly with wxWidgets's wxWindowID = int API surface and the
-    # noise-to-signal ratio doesn't justify it for a single-binary app.
+    # fight badly with Qt's int-based widget APIs and the noise-to-signal
+    # ratio doesn't justify it for a single-binary app.
 )
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")

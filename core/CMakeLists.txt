@@ -1,5 +1,5 @@
 # ccm_core: UI-agnostic domain, services, ports, and infra adapters.
-# This target MUST NOT depend on wxWidgets or any UI toolkit.
+# This target MUST NOT depend on Qt or any UI toolkit.
 
 add_library(ccm_core STATIC
     src/domain/Enums.cpp

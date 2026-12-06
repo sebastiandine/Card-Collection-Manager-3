@@ -8,7 +8,7 @@ This is the canonical end-to-end walkthrough for adding support for a new TCG to
 
 The guide is prescriptive about file locations and seam shapes but game-agnostic in naming. Replace `<Name>` with your game type name and `<name>` with the lowercase key used for on-disk directories and `dirName()`. Both Magic and Pokemon follow this structure; use their implementations as references when needed.
 
-Read the root `AGENTS.md`, `core/AGENTS.md`, `ui_wx/AGENTS.md`, `app/AGENTS.md`, and `tests/AGENTS.md` before starting. They define the architecture rules this guide is built on top of.
+Read the root `AGENTS.md`, `core/AGENTS.md`, `ui/AGENTS.md`, `app/AGENTS.md`, and `tests/AGENTS.md` before starting. They define the architecture rules this guide is built on top of.
 
 ---
 
@@ -43,7 +43,7 @@ A few traps to plan around now, before you write code:
 
 ### 1.3 Flag icons
 
-Identify any boolean flag columns the game needs (Magic: `Foil`, `Signed`, `Altered`; Pokemon: `Holo`, `1. Edition`, `Signed`, `Altered`). For each one that doesn't already exist, plan an SVG glyph. SVG art with a single fillable path works best — see `ui_wx/src/SvgIcons.cpp` for the established style. Re-use existing glyphs across games where the meaning is identical (`Signed` and `Altered` are shared between Magic and Pokemon).
+Identify any boolean flag columns the game needs (Magic: `Foil`, `Signed`, `Altered`; Pokemon: `Holo`, `1. Edition`, `Signed`, `Altered`). For each one that doesn't already exist, plan an SVG glyph. SVG art with a single fillable path works best — see `ui/src/SvgIcons.cpp` for the established style. Re-use existing glyphs across games where the meaning is identical (`Signed` and `Altered` are shared between Magic and Pokemon).
 
 ### 1.4 Domain shape decision
 
@@ -141,7 +141,7 @@ Mirror `core/include/ccm/games/pokemon/PokemonCardPreviewSource.hpp`. The header
 - `static std::string buildSearchUrl(std::string_view name, std::string_view setId, std::string_view setNo);`
 - `static Result<std::string> parseResponse(const std::string& body);`
 
-If your game benefits from edit-dialog metadata helpers (for example auto-detecting collector number / rarity), you can opt in to `ICardPreviewSource::detectFirstPrint(...)` and route it via `CardPreviewService::detectFirstPrint(...)`. If you need to enumerate multiple upstream printings (for example Yu-Gi-Oh! “Next” cycling between alternate `set_code` or `set_rarity` values), also override `ICardPreviewSource::detectPrintVariants(...)` and expose it through `CardPreviewService::detectPrintVariants(...)`. For bidirectional identify (set + name → setNo, or set + setNo → name), also override `detectBySetNo(...)` / `detectVariantsBySetNo(setId, setNo)` and wire them through `CardPreviewService`. In the edit dialog, bind Set # `wxEVT_TEXT` to `markSetNoLookupEdited()` and branch Auto detect with `shouldDetectBySetNo(...)` so the last typed field wins when both are filled (see existing Yu-Gi-Oh! / Pokémon / Digi-Battle / Bandai dialogs). `AutoDetectedPrint` carries `setNo` + `rarity` for every game; optional `name` / `setId` / `setName` / `language` fields stay empty when unused. Keep all of these optional per game — default behavior should remain an explicit unsupported error.
+If your game benefits from edit-dialog metadata helpers (for example auto-detecting collector number / rarity), you can opt in to `ICardPreviewSource::detectFirstPrint(...)` and route it via `CardPreviewService::detectFirstPrint(...)`. If you need to enumerate multiple upstream printings (for example Yu-Gi-Oh! “Next” cycling between alternate `set_code` or `set_rarity` values), also override `ICardPreviewSource::detectPrintVariants(...)` and expose it through `CardPreviewService::detectPrintVariants(...)`. For bidirectional identify (set + name → setNo, or set + setNo → name), also override `detectBySetNo(...)` / `detectVariantsBySetNo(setId, setNo)` and wire them through `CardPreviewService`. In the edit dialog, connect the Set # `textEdited` signal to `markSetNoLookupEdited()` and branch Auto detect with `shouldDetectBySetNo(...)` so the last typed field wins when both are filled (see existing Yu-Gi-Oh! / Pokémon / Digi-Battle / Bandai dialogs). `AutoDetectedPrint` carries `setNo` + `rarity` for every game; optional `name` / `setId` / `setName` / `language` fields stay empty when unused. Keep all of these optional per game — default behavior should remain an explicit unsupported error.
 
 Both `buildSearchUrl` and `parseResponse` are static and pure on purpose: every URL-encoding and JSON-shape rule is testable without HTTP. Common edge cases your tests must cover:
 
@@ -251,14 +251,14 @@ Append a case to `tests/set_service_tests.cpp` that registers your new module al
 
 ## 5. UI: derive from the three base templates
 
-The UI layer is built on three header-only class templates that own all the wxWidgets-specific machinery. Each has a small, well-documented set of virtual hooks; deriving for a new game is a hook-implementation exercise, not a wxWidgets exercise. Read `ui_wx/include/ccm/ui/Base*.hpp` once before starting.
+The UI layer is built on three header-only class templates that own the Qt Widgets machinery. Each has a small, well-documented set of virtual hooks; deriving for a new game is a hook-implementation exercise. Read `ui/include/ccm/ui/Base*.hpp` once before starting. Signals live on non-template bases (`CardListHost`, `SelectedCardHost`) because moc does not run on class templates.
 
 ### 5.1 SVG icons
 
-If your game introduces flag columns whose glyphs do not already exist in `ui_wx/include/ccm/ui/SvgIcons.hpp`, add them now:
+If your game introduces flag columns whose glyphs do not already exist in `ui/include/ccm/ui/SvgIcons.hpp`, add them now:
 
 - Declare each new icon as `extern const char* const kSvg<Name>;` in the header.
-- Define them in `ui_wx/src/SvgIcons.cpp`. Keep the `@FILL@` placeholder so the rasterizer can substitute the active palette text color at draw time. **Do not** bake a color into the SVG — that breaks dark mode.
+- Define them in `ui/src/SvgIcons.cpp`. Keep the `@FILL@` placeholder so the rasterizer can substitute the active palette text color at draw time. **Do not** bake a color into the SVG — that breaks dark mode.
 - Re-use existing glyphs (`kSvgSigned`, `kSvgAltered`, `kSvgFoil`, `kSvgHolo`) when the meaning matches.
 
 ### 5.2 Sort and filter helpers
@@ -273,8 +273,8 @@ These functions are also the targets of §4.4's tests; you'll have already writt
 
 Create:
 
-- `ui_wx/include/ccm/ui/<Name>CardListPanel.hpp`
-- `ui_wx/src/<Name>CardListPanel.cpp`
+- `ui/include/ccm/ui/<Name>CardListPanel.hpp`
+- `ui/src/<Name>CardListPanel.cpp`
 
 The header declares a `final class` deriving from `BaseCardListPanel<<Name>Card, <Name>SortColumn>`, with overrides for:
 
@@ -285,16 +285,16 @@ The header declares a `final class` deriving from `BaseCardListPanel<<Name>Card,
 - `sortBy(column, ascending)` — call `sort<Name>Cards(mutableCards(), column, ascending)`. **Use `mutableCards()`**, not `cards()`, because `sortBy` writes through the underlying vector.
 - `matchesFilter(card, filter)` — call `matches<Name>Filter(card, filter)`.
 
-In the constructor body, call `buildLayout()` (from `BaseCardListPanel`) so the base wires up the `wxListCtrl`, the themed header row, and the image lists.
+In the constructor body, call `buildLayout()` (from `BaseCardListPanel`) so the base wires up the `QTableView`, header, and icon delegate.
 
-The reference implementation at `ui_wx/src/PokemonCardListPanel.cpp` is ~75 lines including the icon-column declaration and the `switch`-based renderer. Yours should land in the same ballpark.
+The reference implementation at `ui/src/PokemonCardListPanel.cpp` is ~75 lines including the icon-column declaration and the `switch`-based renderer. Yours should land in the same ballpark.
 
 ### 5.4 `<Name>SelectedCardPanel`
 
 Create:
 
-- `ui_wx/include/ccm/ui/<Name>SelectedCardPanel.hpp`
-- `ui_wx/src/<Name>SelectedCardPanel.cpp`
+- `ui/include/ccm/ui/<Name>SelectedCardPanel.hpp`
+- `ui/src/<Name>SelectedCardPanel.cpp`
 
 Inside the `.cpp`, define an unnamed-namespace `enum <Name>DetailKey : int { ... };` with one entry per detail row and one per flag column. Keep these names local — they're only used between this file's hook overrides.
 
@@ -309,19 +309,19 @@ Override:
 
 In the constructor body, call `buildLayout()` so the base wires up the preview area, detail grid, flag strip, and image list.
 
-The reference implementation is `ui_wx/src/PokemonSelectedCardPanel.cpp`.
+The reference implementation is `ui/src/PokemonSelectedCardPanel.cpp`.
 
 ### 5.5 `<Name>CardEditDialog`
 
 Create:
 
-- `ui_wx/include/ccm/ui/<Name>CardEditDialog.hpp`
-- `ui_wx/src/<Name>CardEditDialog.cpp`
+- `ui/include/ccm/ui/<Name>CardEditDialog.hpp`
+- `ui/src/<Name>CardEditDialog.cpp`
 
 Derive from `BaseCardEditDialog<<Name>Card>`. Override:
 
-- `buildFlagsRow(wxBoxSizer* flagsBox)` — create your `wxCheckBox`es and `flagsBox->Add(...)` them. The base owns the surrounding `Flags` label and sizer.
-- `appendExtraRows(wxFlexGridSizer* grid)` — only if your game has fields beyond the standard set. Use the inherited `appendRow(grid, label, ctrl)` helper. (Pokemon adds a `Set #` text input here.)
+- `buildFlagsRow(QHBoxLayout* flagsBox)` — create your `QCheckBox`es and `flagsBox->addWidget(...)` them. The base owns the surrounding `Flags` label.
+- `appendExtraRows(QGridLayout* grid)` — only if your game has fields beyond the standard set. Use the inherited `appendRow(grid, label, ctrl)` helper. (Pokemon adds a `Set #` text input here.)
 - `readExtraFromCard()` — copy fields from `constCard()` into your widgets.
 - `writeExtraToCard()` — copy values from your widgets back into `mutableCard()`.
 - `updateMenuName()` — return `"Update <Display>"`. This is what the dialog's "no sets cached" hint shows the user.
@@ -329,18 +329,18 @@ Derive from `BaseCardEditDialog<<Name>Card>`. Override:
 
 Optional `BaseCardEditDialog` extension points (defaults keep a single read-only set combo in the **Set** row):
 
-- `customizeSetPickerRow(wxBoxSizer& row, wxComboBox* combo)` — the base wraps the combo in a host panel and calls this so a game can add adjacent controls (Yu-Gi-Oh! adds a **Set code** toggle, a text field, and **Auto detect** beside the combo). The default implementation only does `row.Add(combo, 1, wxEXPAND)`.
+- `customizeSetPickerRow(QHBoxLayout& row, QComboBox* combo)` — the base wraps the combo in a host widget and calls this so a game can add adjacent controls (Yu-Gi-Oh! adds a **Set code** toggle, a text field, and **Auto detect** beside the combo). The default implementation only does `row.addWidget(combo, 1)`.
 - `applySetSelectionByIndex(std::size_t index)` (non-virtual helper on the base) — selects a row in the combo and assigns `card_.set` from `availableSets()[index]` when the combo is enabled.
-- `onSetSelectionApplied()` — called after `applySetSelectionByIndex` completes; default no-op. Yu-Gi-Oh! overrides it to clear cached print-variant metadata and reschedule the same follow-up as a manual `wxEVT_COMBOBOX` set change.
+- `onSetSelectionApplied()` — called after `applySetSelectionByIndex` completes; default no-op. Yu-Gi-Oh! overrides it to clear cached print-variant metadata and reschedule the same follow-up as a manual combo change.
 
 In the constructor:
 
 1. Pass through to the `BaseCardEditDialog` constructor with the dialog title (e.g. `"Add <Display> Card"` or `"Edit <Display> Card"` based on `EditMode`), `imageService`, `setService`, `mode`, `std::move(initial)`, `Game::<Name>`, and the optional `preloadedSets` pointer.
 2. Call `buildAndPopulate()` (from the base) to build the form, populate the choices, and call `readExtraFromCard()`.
 
-The reference implementation is `ui_wx/src/PokemonCardEditDialog.cpp`.
+The reference implementation is `ui/src/PokemonCardEditDialog.cpp`.
 
-When an extra field is from a controlled vocabulary (rarity tiers, print types, etc.), prefer a dropdown (`wxChoice`) over free text to keep list/filter values consistent and reduce user-input variants.
+When an extra field is from a controlled vocabulary (rarity tiers, print types, etc.), prefer a `QComboBox` over free text to keep list/filter values consistent and reduce user-input variants.
 
 If the external API expects a full print code (e.g. `LOB-001`) but users mostly edit only the numeric suffix, expose a numeric input plus a read-only derived preview (for example `(LOB-001)`) and compose/decompose the stored full value in `readExtraFromCard()` / `writeExtraToCard()`.
 
@@ -348,8 +348,8 @@ If the external API expects a full print code (e.g. `LOB-001`) but users mostly 
 
 This is the polymorphic glue between the new game's panels and the rest of the app. Create:
 
-- `ui_wx/include/ccm/ui/<Name>GameView.hpp`
-- `ui_wx/src/<Name>GameView.cpp`
+- `ui/include/ccm/ui/<Name>GameView.hpp`
+- `ui/src/<Name>GameView.cpp`
 
 Derive from `IGameView`. The constructor takes references to the shared services (`ConfigService`, `SetService`, `ImageService`, `CardPreviewService`), the typed `CollectionService<<Name>Card>&`, and the `IGameModule&`. Members:
 
@@ -361,23 +361,23 @@ Implement the virtuals:
 
 - `gameId()` returns `Game::<Name>`.
 - `displayName()` returns `"<Display>"`.
-- `listPanel(parent)` — lazily allocates the list panel as a child of `parent`; on first allocation, also `Bind(EVT_CARD_SELECTED, ...)` to push `listPanel_->selected()` into `selectedPanel_`, and `Bind(EVT_CARD_ACTIVATED, ...)` so a double-click (or Enter on the focused row) calls `onEditCard` with `wxGetTopLevelParent(listPanel_)` as the modal owner when available. Activation is raised from `BaseCardListPanel` via `CallAfter` so Edit's `ShowModal` does not run inside the list notify path. **The binding must live here**, in the typed `IGameView`, not in `MainFrame` — `MainFrame` only sees `IGameView` and never `<Name>Card`.
+- `listPanel(parent)` — lazily allocates the list panel as a child of `parent`; on first allocation, connect `CardListHost::cardSelectionChanged` to push `list_->selected()` into the selected panel, and `cardActivated` so a double-click calls `onEditCard` with the top-level window as the modal owner. Activation is raised from `BaseCardListPanel` via `QTimer::singleShot(0, ...)` so Edit's `exec()` does not run inside the view's click handler. **The connection must live here**, in the typed `IGameView`, not in `MainWindow` — `MainWindow` only sees `IGameView` and never `<Name>Card`. Use `QObject::connect` without a context object: `IGameView` is not a `QObject`.
 - `selectedPanel(parent)` — lazily allocates the selected panel.
-- `refreshCollection(selectId = nullopt)` — calls `collection_.list(Game::<Name>)`, handles errors with `wxMessageBox`, and pushes the new vector into `listPanel_->setCards(..., selectId)`. `setCards` reapplies the active header sort, preserves selected card ids that are still present, and when `selectId` is set (e.g. after Add) selects that card instead. When none of the previous selection remains (delete), it selects the visible row above the topmost removed row, or the next remaining visible row when that row was first. Also re-syncs the selected panel.
+- `refreshCollection(selectId = nullopt)` — calls `collection_.list(Game::<Name>)`, handles errors with `QMessageBox`, and pushes the new vector into `list_->setCards(..., selectId)`. `setCards` reapplies the active header sort, preserves selected card ids that are still present, and when `selectId` is set (e.g. after Add) selects that card instead. When none of the previous selection remains (delete), it selects the visible row above the topmost removed row, or the next remaining visible row when that row was first. Also re-syncs the selected panel.
 - `onAddCard(parent)`, `onEditCard(parent)`, `onDeleteCard(parent)` — open the typed `<Name>CardEditDialog` (or pop a confirm dialog for delete), call the typed `CollectionService` to commit, and refresh on success. After a successful Add, call `refreshCollection(added.value())` so the new card stays selected. For Add/Edit, follow the built-in game views: if `cardEditModalIsActive()` from `ccm/ui/CardEditModalGuard.hpp`, show a themed info dialog and return; otherwise wrap `ShowModal()` with `CardEditModalGuard` so a second Add/Edit cannot stack while one card dialog is already open.
 - `onUpdateSets(parent)` — calls `sets_.updateSets(Game::<Name>)`, refreshes `setsCache_`, returns a status string.
 - `setFilter(filter)` — forwards to `listPanel_->setFilter(filter)`.
-- `nudgeSelection(delta)` — forwards to `listPanel_->nudgeSelection(delta)` so Up/Down from the filter text box can move the table selection without stealing caret focus. Bind `wxEVT_KEY_DOWN` on the filter (MainFrame toolbar or in-game toolbar) for `WXK_UP` / `WXK_DOWN` accordingly.
+- `nudgeSelection(delta)` — forwards to `list_->nudgeSelection(delta)` so Up/Down from the filter field can move the table selection. `CollectionChrome` already handles those keys.
 - `applyTheme(palette)` — forwards to both panels' `applyTheme`.
 - `updateSetsMenuLabel()` — returns `"Update <Display>"`. This is what the `Sets` menu entry shows.
 
-The reference implementation is `ui_wx/src/PokemonGameView.cpp`. It's about 160 lines and is the same shape for every game.
+The reference implementation is `ui/src/PokemonGameView.cpp`. It's about 160 lines and is the same shape for every game.
 
-Optional extra in-game tabs (Magic’s **Deck Check**, Pokémon/Yu-Gi-Oh!/Digimon **Set Completion**) are **not** required. When a game needs one, override `contentPanel` / `hostsOwnLayout` and host a themed tab strip + `wxSimplebook` inside the view — see `MagicGameView` and `PokemonGameView`. Do not add a second `Game` menu entry or a MainFrame-level tab.
+Optional extra in-game tabs (Magic’s **Deck Check**, Pokémon/Yu-Gi-Oh!/Digimon **Set Completion**) are **not** required. When a game needs one, return a `CollectionChrome` from `contentPanel` (`hostsOwnLayout` is true). Do not add a second `Game` menu entry or a `MainWindow`-level tab.
 
 ### 5.7 Register the new UI sources
 
-Add **all** new UI `.cpp` files to `ui_wx/CMakeLists.txt`:
+Add **all** new UI `.cpp` files to `ui/CMakeLists.txt`:
 
 - `<Name>CardListPanel.cpp`
 - `<Name>SelectedCardPanel.cpp`
@@ -405,7 +405,7 @@ std::unique_ptr<ccm::ui::<Name>GameView>                          <name>View_;
 
 Place them next to the existing Magic/Pokemon members in the matching position — game module after `http_`, repo after the module, collection service after the repo and the image store, view at the end before `ctx_`.
 
-### 6.2 New constructions in `OnInit()`
+### 6.2 New constructions in `main()`
 
 ```cpp
 <name>Mod_  = std::make_unique<ccm::<Name>GameModule>(*http_);
@@ -429,9 +429,9 @@ Add a `case ccm::Game::<Name>: return "<name>";` arm. The string must match `<Na
 
 ### 6.4 `AppContext`
 
-`AppContext` (`ui_wx/include/ccm/ui/AppContext.hpp`) currently holds explicit references to `magicModule` and `pokemonModule`. Add an `<Name>Module` reference field — keep the alphabetical / canonical order — and pass `*<name>Mod_` for it in the `AppContext{...}` brace-init in `OnInit()`. Also append `<name>View_.get()` to the `gameViews` vector.
+`AppContext` (`ui/include/ccm/ui/AppContext.hpp`) currently holds explicit references to `magicModule` and `pokemonModule`. Add an `<Name>Module` reference field — keep the alphabetical / canonical order — and pass `*<name>Mod` for it in the `AppContext{...}` brace-init in `main()`. Also append `<name>View_.get()` to the `gameViews` vector.
 
-The `Game` and `Sets` menus in `MainFrame` are built dynamically from `gameViews`, so once the new view is in the vector its menu entries (the `Game > <Display>` radio item and the `Sets > Update <Display>` action) appear automatically.
+The `Game` and `Sets` menus in `MainWindow` are built from `gameViews`, so once the new view is in the vector its menu entries (the `Game > <Display>` checkable item and the `Sets > Update <Display>` action) appear automatically.
 
 ---
 
@@ -441,7 +441,7 @@ After all the above compiles and tests pass:
 
 1. **`AGENTS.md`** (root) — the "After adding a new game module you must" required follow-up should already cover your work; read it and confirm. If you added a new domain type, the matching `tests/domain_json_tests.cpp` round-trip test is required (per `core/AGENTS.md`).
 2. **`core/AGENTS.md`** — update only if your game required a new core seam shape (a new port, a new service, a new shared helper). Describing the new game itself is not required; the doc is meant to stay game-agnostic.
-3. **`ui_wx/AGENTS.md`** — same: update only if you needed a new template hook or had to teach the `Base*` templates a new behaviour. Describing the new game's panel set is not required.
+3. **`ui/AGENTS.md`** — same: update only if you needed a new template hook or had to teach the `Base*` templates a new behaviour. Describing the new game's panel set is not required.
 4. **`app/AGENTS.md`** — confirm the "Composition root is the only place" allowlist still mentions the concrete adapter types. If you added new ones (a new `<Name>GameView`, `<Name>GameModule`), append them.
 5. **`tests/AGENTS.md`** — add the new test file names to the file map and the "Required follow-ups" list.
 6. **This file** (`docs/adding-a-new-game.md`) — only edit when the procedure itself changes (new template hook, new service registration, new composition-root step). Do not insert your specific game's quirks here; capture those in code comments next to the relevant overrides.
@@ -474,9 +474,9 @@ These do not match a single seam in this guide but are worth calling out explici
 - **Set ordering drift.** Keep set lists sorted by release date not only in `<Name>SetSource::parseResponse`, but also at UI consumption points (preloaded/cached vectors passed to `BaseCardEditDialog`). Older on-disk cache data or future parser changes can otherwise surface unsorted set pickers.
 - **Auto-detect feature scope.** Treat print auto-detect as a per-game capability. Do not assume every game supports it; gate UI affordances behind game-specific dialog logic and source opt-in.
 - **`signed_` / `signed`.** The C++ field is `signed_`; the JSON key is `"signed"`. This is intentional and must not be changed. The same convention applies to any new field where the natural name collides with a C++ keyword — pick a trailing-underscore C++ name and an unaliased JSON key.
-- **Spacer column index.** `BaseCardListPanel` reserves index `0` for a hidden zero-width spacer column (MSW comctl32 image-list gutter workaround). Real columns start at index `1`. If you ever need to call into `wxListCtrl` directly from a derived panel (you should not), remember this.
+- **Column order.** Leading text columns, then icon columns, then the trailing Note column. Do not insert a hidden spacer column.
 - **Preview-fetch threading.** The async preview fetch in `BaseSelectedCardPanel` uses a `shared_ptr<State>` + `std::atomic alive` + `std::atomic currentGen` triple. Do not capture `this` raw in any background work you add to a new game's selected panel; copy that pattern verbatim.
-- **First-paint perf.** `MainFrame` defers initial collection load with `CallAfter(...)` and `BaseCardListPanel` defers the initial selection the same way. Don't move that work back into the constructor for "convenience" — it makes startup visibly slower.
+- **First-paint perf.** `MainWindow` defers initial collection load with `QTimer::singleShot(0, ...)` and `BaseCardListPanel` defers the initial selection the same way. Don't move that work back into the constructor.
 - **`previewKey` for games without `setNo`.** If your preview API only needs `(name, setId)`, return an empty string for the third tuple element. The base will pass `""` through to the source, which is exactly what `MagicCardPreviewSource` is built to handle.
 - **Filter exclusion.** The filter intentionally ignores boolean-flag columns. If you find yourself wanting `signed:true` style filters, that is a future feature, not a fix; don't smuggle it into `matches<Name>Filter` without a design discussion.
 - **Theming dialogs.** Always `applyThemeToWindowTree(&dlg, palette, theme)` before `ShowModal()` for any dialog you open. The reference `<Name>GameView::onAddCard` / `onEditCard` show the canonical pattern.

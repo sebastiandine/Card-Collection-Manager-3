@@ -7,7 +7,7 @@ include(FetchContent)
 set(FETCHCONTENT_UPDATES_DISCONNECTED ON CACHE BOOL "" FORCE)
 
 # CMake 4 dropped compatibility with cmake_minimum_required(VERSION < 3.5).
-# Some pinned tags below (doctest 2.4.11, nlohmann/json 3.11.3, wxWidgets 3.2.5)
+# Some pinned tags below (doctest 2.4.11, nlohmann/json 3.11.3)
 # still ship a `cmake_minimum_required(VERSION 3.0/3.1)` and would otherwise
 # fail to configure. Override the floor for all FetchContent'd subprojects.
 # See: https://cmake.org/cmake/help/latest/variable/CMAKE_POLICY_VERSION_MINIMUM.html
@@ -93,9 +93,6 @@ endif()
 FetchContent_MakeAvailable(cpr)
 
 # ---------------------------------------------------------------------------
-# wxWidgets - cross-platform UI toolkit.
-# ---------------------------------------------------------------------------
-# ---------------------------------------------------------------------------
 # doctest - lightweight, header-only unit testing framework. Only fetched when
 # tests are enabled, so a default release build doesn't pull it.
 # ---------------------------------------------------------------------------
@@ -112,34 +109,21 @@ if(CCM_BUILD_TESTS)
     FetchContent_MakeAvailable(doctest)
 endif()
 
-if(CCM_USE_SYSTEM_WX)
-    message(STATUS "[ccm] Using system wxWidgets via find_package")
-    find_package(wxWidgets REQUIRED COMPONENTS core base)
-    include(${wxWidgets_USE_FILE})
-    # Re-export as a cleaner imported target so the rest of the build can
-    # depend on `wx::wx` regardless of how it was provided.
-    add_library(wx::wx INTERFACE IMPORTED)
-    target_include_directories(wx::wx INTERFACE ${wxWidgets_INCLUDE_DIRS})
-    target_compile_definitions(wx::wx INTERFACE ${wxWidgets_DEFINITIONS})
-    target_link_libraries(wx::wx INTERFACE ${wxWidgets_LIBRARIES})
-else()
-    message(STATUS "[ccm] Fetching wxWidgets (slow on first configure) ...")
-    set(wxBUILD_SHARED OFF CACHE INTERNAL "")
-    set(wxBUILD_PRECOMP OFF CACHE INTERNAL "")
-    set(wxBUILD_INSTALL OFF CACHE INTERNAL "")
-    set(wxUSE_STL ON CACHE INTERNAL "")
-    set(wxUSE_GUI ON CACHE INTERNAL "")
-    FetchContent_Declare(
-        wxWidgets
-        GIT_REPOSITORY https://github.com/wxWidgets/wxWidgets.git
-        GIT_TAG        v3.2.5
-        GIT_SHALLOW    TRUE
-    )
-    FetchContent_MakeAvailable(wxWidgets)
-    # wxWidgets provides `wx::core`, `wx::base` etc. as targets when used as
-    # a sub-project. Aggregate the ones we need into `wx::wx`.
-    if(NOT TARGET wx::wx)
-        add_library(wx::wx INTERFACE IMPORTED)
-        target_link_libraries(wx::wx INTERFACE wx::core wx::base)
+# Qt is not fetched. Shared LGPL libraries only, found next to the compiler
+# (MSYS2 UCRT64) or via CMAKE_PREFIX_PATH.
+if(CCM_BUILD_APP)
+    if(CMAKE_CXX_COMPILER)
+        get_filename_component(_CCM_COMPILER_BIN "${CMAKE_CXX_COMPILER}" DIRECTORY)
+        get_filename_component(_CCM_COMPILER_PREFIX "${_CCM_COMPILER_BIN}" DIRECTORY)
+        list(PREPEND CMAKE_PREFIX_PATH "${_CCM_COMPILER_PREFIX}")
     endif()
+    find_package(Qt6 6.5 QUIET COMPONENTS Widgets Svg)
+    if(NOT Qt6_FOUND)
+        message(FATAL_ERROR
+            "Qt 6.5+ Widgets and Svg were not found. Install the MSYS2 UCRT64 packages "
+            "mingw-w64-ucrt-x86_64-qt6-base and mingw-w64-ucrt-x86_64-qt6-svg and configure "
+            "with the MinGW compiler, or pass -DCCM_BUILD_APP=OFF to build the library and "
+            "tests only. MSVC Qt kits are not supported. Qt is linked dynamically (LGPL).")
+    endif()
+    message(STATUS "[ccm] Qt ${Qt6_VERSION} Widgets + Svg")
 endif()
